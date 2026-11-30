@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32,6 +33,7 @@ input,select{background:white;color:#241633}
 <h1>CAN'T SAY ERM!</h1>
 <small>Pete vs Little Lady</small>
 <p>The ultimate battle of the big mouths!</p>
+
 <div id="lobby" class="panel">
 <h2>Let's play!</h2>
 <select id="name">
@@ -40,18 +42,23 @@ input,select{background:white;color:#241633}
 </select>
 <label>Rounds per player</label>
 <select id="rounds">
-<option>5</option><option>10</option><option>15</option>
+<option>5</option>
+<option>10</option>
+<option>15</option>
 </select>
 <label>Seconds per turn</label>
 <select id="duration">
-<option>20</option><option selected>30</option>
-<option>45</option><option>60</option>
+<option>20</option>
+<option selected>30</option>
+<option>45</option>
+<option>60</option>
 </select>
 <button id="create" disabled>Create private room</button>
 <hr>
 <input id="code" placeholder="Paste room code" autocomplete="off">
 <button id="join" disabled>Join Pete or Little Lady</button>
 </div>
+
 <div id="game" hidden>
 <div class="panel">
 <small>PRIVATE ROOM CODE</small>
@@ -59,8 +66,14 @@ input,select{background:white;color:#241633}
 <button id="copy">Copy room code</button>
 </div>
 <div class="scores">
-<div class="score"><span id="n0"></span><div class="points" id="s0">0</div></div>
-<div class="score"><span id="n1"></span><div class="points" id="s1">0</div></div>
+<div class="score">
+<span id="n0"></span>
+<div class="points" id="s0">0</div>
+</div>
+<div class="score">
+<span id="n1"></span>
+<div class="points" id="s1">0</div>
+</div>
 </div>
 <h2 id="turn"></h2>
 <div class="card" id="challenge"></div>
@@ -73,15 +86,17 @@ input,select{background:white;color:#241633}
 <button id="again" hidden>Rematch</button>
 <button id="leave">Leave room</button>
 </div>
+
 <p id="status" role="status">Connecting to game server...</p>
 <div class="panel">
 <small>No erm, um, err or uhh. No pauses longer than three seconds. Your opponent is the referee. Each successful challenge earns one point.</small>
 </div>
 </main>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {getDatabase,ref,onValue,set,runTransaction} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import {getDatabase,ref,onValue,set,get,runTransaction} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 const app=initializeApp({
 apiKey:"AIzaSyCiZ3Zg37G4INAHAOdlT2TDPQlLEy57Krs",
@@ -95,7 +110,9 @@ const auth=getAuth(app);
 const db=getDatabase(app);
 const $=id=>document.getElementById(id);
 const status=t=>$("status").textContent=t;
-let uid,room,roomRef,state,unsubscribe,offset=0,busy=false;
+
+let uid,room,roomRef,state,unsubscribe;
+let offset=0,busy=false;
 
 const objects=[
 "a garden gnome","a rubber duck","a wheelie bin",
@@ -108,6 +125,7 @@ const objects=[
 "a lawnmower","a rolling pin","a broken umbrella",
 "a microwave"
 ];
+
 const prompts=[
 "x has become prime minister. Explain its first new law.",
 "Convince your opponent to pay £500 for x.",
@@ -118,7 +136,9 @@ const prompts=[
 "Make up a story about x winning the lottery.",
 "Explain why x should never be allowed on a bus."
 ];
-const cards=prompts.flatMap(p=>objects.map(o=>p.replace("x",o)));
+
+const cards=prompts.flatMap(p=>objects.map(o=>p.replace(/\bx\b/,o)));
+
 function deck(){
 const a=cards.map((_,i)=>i);
 for(let i=a.length-1;i>0;i--){
@@ -127,166 +147,316 @@ const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);
 }
 return a;
 }
+
 function fresh(rounds,duration){
-return {turn:0,rounds,duration,phase:"ready",
+return {
+turn:0,rounds,duration,phase:"ready",
 score0:0,score1:0,deck:deck(),card:-1,
-deadline:0,result:""};
+deadline:0,result:""
+};
 }
+
 function makeCode(){
-return Array.from(crypto.getRandomValues(new Uint8Array(16)),
-x=>x.toString(16).padStart(2,"0")).join("");
+return Array.from(
+crypto.getRandomValues(new Uint8Array(16)),
+x=>x.toString(16).padStart(2,"0")
+).join("");
 }
+
 function player(s){
 return s.turn%2===0?s.host:s.guest;
 }
-function now(){return Date.now()+offset}
-function show(id,v){$(id).hidden=!v}
+
+function now(){
+return Date.now()+offset;
+}
+
+function show(id,v){
+$(id).hidden=!v;
+}
+
 async function safe(fn){
 if(busy)return;
 busy=true;
-try{await fn()}catch(e){status(e.message)}
-finally{busy=false}
+try{
+await fn();
+}catch(e){
+status("Error: "+e.message);
+}finally{
+busy=false;
 }
+}
+
 async function change(fn){
 await safe(async()=>{
 const result=await runTransaction(roomRef,s=>{
-if(!s)return;
+if(!s)return s;
 return fn(s);
-});
-if(!result.committed)status("Action unavailable. Check whose turn it is.");
+},{applyLocally:false});
+
+if(!result.committed||!result.snapshot.exists()){
+status("Action unavailable. Check whose turn it is.");
+}
 });
 }
+
 function connect(code){
 room=code;
 roomRef=ref(db,"rooms/"+code);
+
 if(unsubscribe)unsubscribe();
+
 unsubscribe=onValue(roomRef,snap=>{
 state=snap.val();
-if(!state){status("Room unavailable.");return}
-if(uid!==state.host&&uid!==state.guest){
-status("You are not a member of this room.");return
+
+if(!state){
+status("Room unavailable.");
+return;
 }
-show("lobby",false);show("game",true);
+
+if(uid!==state.host&&uid!==state.guest){
+status("You are not a member of this room.");
+return;
+}
+
+show("lobby",false);
+show("game",true);
 $("roomCode").value=room;
 render();
-},e=>status(e.message));
+
+},e=>status("Room connection error: "+e.message));
 }
+
 $("create").onclick=()=>safe(async()=>{
+status("Creating private room...");
+
 const code=makeCode();
-await set(ref(db,"rooms/"+code),{
-host:uid,hostName:$("name").value,
-guest:"",guestName:"",
+const target=ref(db,"rooms/"+code);
+
+await set(target,{
+host:uid,
+hostName:$("name").value,
+guest:"",
+guestName:"",
 ...fresh(+$("rounds").value,+$("duration").value)
 });
+
+const saved=await get(target);
+
+if(!saved.exists()){
+status("Room could not be saved.");
+return;
+}
+
 connect(code);
 });
+
 $("join").onclick=()=>safe(async()=>{
 const code=$("code").value.trim().toLowerCase();
+
 if(!/^[a-f0-9]{32}$/.test(code)){
-status("Please paste the full room code.");return
+status("Please paste the full room code.");
+return;
 }
-const r=await runTransaction(ref(db,"rooms/"+code),s=>{
-if(!s)return;
+
+status("Finding your private room...");
+
+const target=ref(db,"rooms/"+code);
+const snapshot=await get(target);
+
+if(!snapshot.exists()){
+status("This room does not exist. Check the room code.");
+return;
+}
+
+const existing=snapshot.val();
+
+if(existing.host===uid||existing.guest===uid){
+connect(code);
+return;
+}
+
+if(existing.guest){
+status("This room already has two players.");
+return;
+}
+
+status("Joining your opponent...");
+
+const result=await runTransaction(target,s=>{
+if(!s)return s;
+
 if(s.host===uid||s.guest===uid)return s;
+
 if(s.guest)return;
+
 s.guest=uid;
 s.guestName=s.hostName==="Pete"?"Little Lady":"Pete";
+
 return s;
-});
-if(!r.committed){status("Room not found or already full.");return}
+
+},{applyLocally:false});
+
+const joined=result.snapshot.val();
+
+if(!result.committed||!joined||joined.guest!==uid){
+status("Unable to join. The room may have been filled.");
+return;
+}
+
 connect(code);
 });
+
 $("copy").onclick=()=>safe(async()=>{
+try{
 await navigator.clipboard.writeText(room);
 status("Room code copied! Send it to your opponent.");
+}catch(e){
+$("roomCode").focus();
+$("roomCode").select();
+status("Select and copy the room code manually.");
+}
 });
+
 $("draw").onclick=()=>change(s=>{
 if(s.phase!=="ready"||!s.guest||player(s)!==uid)return;
+
 s.card=s.deck[s.turn];
-s.phase="drawn";return s;
+s.phase="drawn";
+return s;
 });
+
 $("start").onclick=()=>change(s=>{
 if(s.phase!=="drawn"||player(s)!==uid)return;
+
 s.deadline=now()+s.duration*1000;
-s.phase="running";return s;
+s.phase="running";
+return s;
 });
+
 function judge(pass){
 return change(s=>{
 if(s.phase!=="running"||player(s)===uid||
 ![s.host,s.guest].includes(uid))return;
+
 if(pass)s["score"+(s.turn%2)]++;
-s.result=pass?"Survived! One point awarded.":"Officially ERM-inated!";
-s.phase="scored";return s;
+
+s.result=pass?
+"Survived! One point awarded.":
+"Officially ERM-inated!";
+
+s.phase="scored";
+return s;
 });
 }
+
 $("buzz").onclick=()=>judge(false);
 $("pass").onclick=()=>judge(true);
+
 $("next").onclick=()=>change(s=>{
-if(s.phase!=="scored"||![s.host,s.guest].includes(uid))return;
+if(s.phase!=="scored"||
+![s.host,s.guest].includes(uid))return;
+
 s.turn++;
 s.phase=s.turn>=s.rounds*2?"finished":"ready";
-s.card=-1;s.deadline=0;return s;
+s.card=-1;
+s.deadline=0;
+
+return s;
 });
+
 $("again").onclick=()=>change(s=>{
 if(s.phase!=="finished"||s.host!==uid)return;
+
 return {...s,...fresh(s.rounds,s.duration)};
 });
+
 $("leave").onclick=()=>{
 if(unsubscribe)unsubscribe();
+
 state=null;
-show("game",false);show("lobby",true);
+show("game",false);
+show("lobby",true);
 status("You left the room.");
 };
+
 function render(){
 if(!state)return;
+
 const s=state;
 const mine=player(s)===uid;
 const referee=!!s.guest&&!mine;
+
 $("n0").textContent=s.hostName;
 $("n1").textContent=s.guestName||"Waiting...";
 $("s0").textContent=s.score0;
 $("s1").textContent=s.score1;
-$("turn").textContent=s.phase==="finished"?"FINAL RESULTS":
+
+$("turn").textContent=s.phase==="finished"?
+"FINAL RESULTS":
 "Round "+(Math.floor(s.turn/2)+1)+" of "+s.rounds+
 " — "+(s.turn%2?s.guestName:s.hostName)+"'s turn";
+
 $("challenge").textContent=s.phase==="finished"?
-(s.score0===s.score1?"It's a draw!":
-(s.score0>s.score1?s.hostName:s.guestName)+" WINS! Prepare for unbearable smugness."):
+(s.score0===s.score1?
+"It's a draw!":
+(s.score0>s.score1?s.hostName:s.guestName)+
+" WINS! Prepare for unbearable smugness."):
 s.card>=0?cards[s.card]:"Mystery challenge";
+
 show("draw",mine&&!!s.guest&&s.phase==="ready");
 show("start",mine&&s.phase==="drawn");
 show("buzz",referee&&s.phase==="running");
 show("pass",referee&&s.phase==="running");
 show("next",s.phase==="scored");
 show("again",s.phase==="finished"&&uid===s.host);
-status(!s.guest?"Send the room code to your opponent.":
+
+status(!s.guest?
+"Send the room code to your opponent.":
 s.phase==="scored"?s.result:
-s.phase==="running"?(mine?"Keep talking!":"Listen carefully!"):
+s.phase==="running"?
+(mine?"Keep talking!":"Listen carefully!"):
 s.phase==="finished"?"Game over!":
 mine?"Your turn!":"Your opponent's turn.");
+
 tick();
 }
+
 function tick(){
 if(!state)return;
+
 const s=state;
+
 const left=s.phase==="running"?
 Math.max(0,Math.ceil((s.deadline-now())/1000)):
 s.phase==="scored"?0:s.duration;
+
 $("timer").textContent=
 String(Math.floor(left/60)).padStart(2,"0")+":"+
 String(left%60).padStart(2,"0");
-if(s.phase==="running"&&left===0)
+
+if(s.phase==="running"&&left===0){
 status("Time's up! Referee, award the result.");
 }
+}
+
 setInterval(tick,200);
-onValue(ref(db,".info/serverTimeOffset"),s=>offset=s.val()||0);
+
+onValue(ref(db,".info/serverTimeOffset"),
+s=>offset=s.val()||0);
+
 try{
 const user=await signInAnonymously(auth);
 uid=user.user.uid;
+
 $("create").disabled=false;
 $("join").disabled=false;
+
 status("Ready to play!");
-}catch(e){status("Connection error: "+e.message)}
+
+}catch(e){
+status("Connection error: "+e.message);
+}
 </script>
 </body>
 </html>
