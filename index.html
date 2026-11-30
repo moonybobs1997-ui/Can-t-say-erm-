@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Can't Say Erm!</title><style>*{box-sizing:border-box}body{background:#171022;color:white;font-family:system-ui,sans-serif;margin:0;padding:18px;text-align:center}main{max-width:520px;margin:auto}h1{color:#e1b5ff;font-size:38px}small{color:#d6c3e9}.panel{background:#302344;border-radius:20px;padding:18px;margin:16px 0}button,input,select{font:inherit;border:0;border-radius:12px;padding:14px;margin:6px 0;width:100%}button{background:#8955cf;color:white;font-weight:bold}button:disabled{opacity:.4}.red{background:#d32f50}.green{background:#20875e}.amber{background:#a66a18}.scores{display:flex;gap:12px}.score{flex:1;background:#493360;padding:16px;border-radius:15px}.points{font-size:42px;font-weight:bold}.card{background:#f3e4ff;color:#301b45;padding:24px;border-radius:16px;font-size:23px;font-weight:bold;margin:18px 0}#timer{font-size:60px;font-weight:bold}#status{overflow-wrap:anywhere}[hidden]{display:none!important}</style></head><body><main><h1>CAN'T SAY ERM!</h1><small>Pete vs Little Lady Â· General Knowledge Edition</small><div id="lobby" class="panel"><select id="name"><option>Little Lady</option><option>Pete</option></select><label>Rounds per player</label><select id="rounds"><option>5</option><option>10</option><option>15</option></select><label>Seconds per turn</label><select id="duration"><option>20</option><option selected>30</option><option>45</option><option>60</option></select><button id="create" disabled>Create private room</button><hr><input id="code" placeholder="Paste room code"><button id="join" disabled>Join Pete or Little Lady</button></div><div id="game" hidden><div class="panel"><small>PRIVATE ROOM CODE</small><input id="roomCode" readonly><button id="copy">Copy room code</button></div><div class="scores"><div class="score"><span id="n0"></span><div class="points" id="s0"></div></div><div class="score"><span id="n1"></span><div class="points" id="s1"></div></div></div><h2 id="turn"></h2><div class="card" id="question"></div><div id="answer" class="panel" hidden></div><div id="timer"></div><button id="start" hidden>Start turn</button><button id="correct" class="green" hidden>Correct answer +1</button><button id="pass" class="amber" hidden>Don't know â Pass</button><button id="wrong" class="red" hidden>Incorrect answer</button><button id="buzz" class="red" hidden>ERM / Hesitation!</button><button id="next" hidden>Continue</button><button id="again" hidden>Rematch</button><button id="leave">Leave room</button></div><p id="status">Connecting...</p><div class="panel"><small>No erm, um, err or uhh. No pauses over three seconds. Referee reads questions and judges answers. Each correct answer earns a point. Passed questions can be stolen.</small></div></main><script type="module">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Can't Say Erm!</title><style>*{box-sizing:border-box}body{background:#171022;color:white;font-family:system-ui,sans-serif;margin:0;padding:18px;text-align:center}main{max-width:520px;margin:auto}h1{color:#e1b5ff;font-size:38px}small{color:#d6c3e9}.panel{background:#302344;border-radius:20px;padding:18px;margin:16px 0}button,input,select{font:inherit;border:0;border-radius:12px;padding:14px;margin:6px 0;width:100%}button{background:#8955cf;color:white;font-weight:bold}button:disabled{opacity:.4}.red{background:#d32f50}.green{background:#20875e}.amber{background:#a66a18}.scores{display:flex;gap:12px}.score{flex:1;background:#493360;padding:16px;border-radius:15px}.points{font-size:42px;font-weight:bold}.card{background:#f3e4ff;color:#301b45;padding:24px;border-radius:16px;font-size:23px;font-weight:bold;margin:18px 0}#timer{font-size:60px;font-weight:bold}#status{overflow-wrap:anywhere}[hidden]{display:none!important}</style></head><body><main><h1>CAN'T SAY ERM!</h1><small>Pete vs Little Lady Â· General Knowledge & Personal Edition</small><div id="lobby" class="panel"><select id="name"><option>Little Lady</option><option>Pete</option></select><label>Rounds per player</label><select id="rounds"><option>5</option><option>10</option><option>15</option></select><label>Seconds per turn</label><select id="duration"><option>20</option><option selected>30</option><option>45</option><option>60</option></select><button id="create" disabled>Create private room</button><hr><input id="code" placeholder="Paste room code"><button id="join" disabled>Join Pete or Little Lady</button></div><div id="game" hidden><div class="panel"><small>PRIVATE ROOM CODE</small><input id="roomCode" readonly><button id="copy">Copy room code</button></div><div class="scores"><div class="score"><span id="n0"></span><div class="points" id="s0"></div></div><div class="score"><span id="n1"></span><div class="points" id="s1"></div></div></div><h2 id="turn"></h2><div class="card" id="question"></div><div id="answer" class="panel" hidden></div><div id="timer"></div><button id="start" hidden>Start turn</button><button id="correct" class="green" hidden>Correct answer +1</button><button id="pass" class="amber" hidden>Don't know â Pass</button><button id="wrong" class="red" hidden>Incorrect answer</button><button id="buzz" class="red" hidden>ERM / Hesitation!</button><button id="next" hidden>Continue</button><button id="again" hidden>Rematch</button><button id="leave">Leave room</button></div><p id="status">Connecting...</p><div class="panel"><small>No erm, um, err or uhh. No pauses over three seconds. Referee reads questions and judges answers. Each correct general knowledge answer or genuine personal answer earns a point. Passing or answering incorrectly ends your turn. Your opponent receives a new question.</small></div></main><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {getDatabase,ref,onValue,set,get,runTransaction} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
@@ -305,26 +305,247 @@ Which singer recorded Never Gonna Give You Up?|Rick Astley
 Which singer recorded Like a Virgin?|Madonna
 Which singer recorded Space Oddity?|David Bowie
 Which band recorded Hotel California?|Eagles
+
+What colour are your socks?|PERSONAL
+What colour is your underwear?|PERSONAL
+What did you last eat?|PERSONAL
+What did you last drink?|PERSONAL
+What is your most embarrassing habit?|PERSONAL
+What is the last thing you Googled?|PERSONAL
+What is your least favourite household chore?|PERSONAL
+What is your favourite biscuit?|PERSONAL
+What is your worst cooking disaster?|PERSONAL
+What is your most useless talent?|PERSONAL
+What makes you laugh every time?|PERSONAL
+What is your biggest pet peeve?|PERSONAL
+What is your favourite smell?|PERSONAL
+What is your least favourite smell?|PERSONAL
+What is the weirdest thing in your fridge?|PERSONAL
+What is your favourite sandwich filling?|PERSONAL
+What is your most overused word?|PERSONAL
+What is your favourite takeaway?|PERSONAL
+What is your worst fashion purchase?|PERSONAL
+What is your favourite childhood sweet?|PERSONAL
+What is your least favourite vegetable?|PERSONAL
+What is your favourite pizza topping?|PERSONAL
+What is your most annoying habit?|PERSONAL
+What is your favourite day of the week?|PERSONAL
+What is the last thing you bought?|PERSONAL
+What is the first thing you do in the morning?|PERSONAL
+What is the last thing you do before bed?|PERSONAL
+What is your favourite ice cream flavour?|PERSONAL
+What is your least favourite sound?|PERSONAL
+What is your favourite animal?|PERSONAL
+What is your favourite season?|PERSONAL
+What is your favourite crisp flavour?|PERSONAL
+What is your favourite chocolate bar?|PERSONAL
+What is your favourite breakfast?|PERSONAL
+What is your favourite film?|PERSONAL
+What is your favourite song?|PERSONAL
+What is your favourite board game?|PERSONAL
+What is your favourite room in the house?|PERSONAL
+What is your favourite word?|PERSONAL
+What is your favourite cake?|PERSONAL
+What is your favourite fruit?|PERSONAL
+What is your favourite fizzy drink?|PERSONAL
+What is your favourite soup?|PERSONAL
+What is your favourite cheese?|PERSONAL
+What is your favourite pudding?|PERSONAL
+What is your favourite thing about weekends?|PERSONAL
+What is your favourite thing about your opponent?|PERSONAL
+What would your opponent tell you off for?|PERSONAL
+What nickname would you give your opponent today?|PERSONAL
+What is your opponent better at than you?|PERSONAL
+What would make you burst out laughing right now?|PERSONAL
+What is your most ridiculous fear?|PERSONAL
+What is the strangest thing you have eaten?|PERSONAL
+What is your worst excuse for being late?|PERSONAL
+What is the longest you have slept?|PERSONAL
+What is your favourite childhood television programme?|PERSONAL
+What is your least favourite weather?|PERSONAL
+What is the messiest room in your home?|PERSONAL
+What is your favourite thing to wear?|PERSONAL
+What is your least favourite job in the kitchen?|PERSONAL
+What would you name a penguin if it were your pet?|PERSONAL
+What would you name a donkey if it were your pet?|PERSONAL
+What would you name a goldfish if it were your pet?|PERSONAL
+What would you name a goat if it were your pet?|PERSONAL
+What would you name a parrot if it were your pet?|PERSONAL
+What would you name a llama if it were your pet?|PERSONAL
+What would you name a hamster if it were your pet?|PERSONAL
+What would you name a tortoise if it were your pet?|PERSONAL
+What would you name a duck if it were your pet?|PERSONAL
+What would you name a sheep if it were your pet?|PERSONAL
+What would you name a chicken if it were your pet?|PERSONAL
+What would you name a rabbit if it were your pet?|PERSONAL
+What would you name a hedgehog if it were your pet?|PERSONAL
+What would you name a pig if it were your pet?|PERSONAL
+What would you name a frog if it were your pet?|PERSONAL
+What would you name a snail if it were your pet?|PERSONAL
+What would you name a gecko if it were your pet?|PERSONAL
+What would you name a pony if it were your pet?|PERSONAL
+What would you name a ferret if it were your pet?|PERSONAL
+What would you name a budgie if it were your pet?|PERSONAL
+Who would you give a garden gnome to as a joke present?|PERSONAL
+Who would you give a wheelie bin to as a joke present?|PERSONAL
+Who would you give a rubber duck to as a joke present?|PERSONAL
+Who would you give a toaster to as a joke present?|PERSONAL
+Who would you give a teapot to as a joke present?|PERSONAL
+Who would you give a traffic cone to as a joke present?|PERSONAL
+Who would you give a potato to as a joke present?|PERSONAL
+Who would you give a saucepan to as a joke present?|PERSONAL
+Who would you give a toothbrush to as a joke present?|PERSONAL
+Who would you give a washing machine to as a joke present?|PERSONAL
+Who would you give a lawnmower to as a joke present?|PERSONAL
+Who would you give a pair of wellies to as a joke present?|PERSONAL
+Who would you give a shopping trolley to as a joke present?|PERSONAL
+Who would you give a cheese grater to as a joke present?|PERSONAL
+Who would you give a hot water bottle to as a joke present?|PERSONAL
+Who would you give a colander to as a joke present?|PERSONAL
+Who would you give a rolling pin to as a joke present?|PERSONAL
+Who would you give a microwave to as a joke present?|PERSONAL
+Who would you give a scarecrow to as a joke present?|PERSONAL
+Who would you give a toilet brush to as a joke present?|PERSONAL
+What is your earliest memory involving food?|PERSONAL
+What is one thing you dislike about food?|PERSONAL
+What is one thing you enjoy about food?|PERSONAL
+What is your funniest memory involving food?|PERSONAL
+What is one thing you would change about food?|PERSONAL
+What is your earliest memory involving music?|PERSONAL
+What is one thing you dislike about music?|PERSONAL
+What is one thing you enjoy about music?|PERSONAL
+What is your funniest memory involving music?|PERSONAL
+What is one thing you would change about music?|PERSONAL
+What is your earliest memory involving television?|PERSONAL
+What is one thing you dislike about television?|PERSONAL
+What is one thing you enjoy about television?|PERSONAL
+What is your funniest memory involving television?|PERSONAL
+What is one thing you would change about television?|PERSONAL
+What is your earliest memory involving clothes?|PERSONAL
+What is one thing you dislike about clothes?|PERSONAL
+What is one thing you enjoy about clothes?|PERSONAL
+What is your funniest memory involving clothes?|PERSONAL
+What is one thing you would change about clothes?|PERSONAL
+What is your earliest memory involving holidays?|PERSONAL
+What is one thing you dislike about holidays?|PERSONAL
+What is one thing you enjoy about holidays?|PERSONAL
+What is your funniest memory involving holidays?|PERSONAL
+What is one thing you would change about holidays?|PERSONAL
+What is your earliest memory involving housework?|PERSONAL
+What is one thing you dislike about housework?|PERSONAL
+What is one thing you enjoy about housework?|PERSONAL
+What is your funniest memory involving housework?|PERSONAL
+What is one thing you would change about housework?|PERSONAL
+What is your earliest memory involving shopping?|PERSONAL
+What is one thing you dislike about shopping?|PERSONAL
+What is one thing you enjoy about shopping?|PERSONAL
+What is your funniest memory involving shopping?|PERSONAL
+What is one thing you would change about shopping?|PERSONAL
+What is your earliest memory involving gardening?|PERSONAL
+What is one thing you dislike about gardening?|PERSONAL
+What is one thing you enjoy about gardening?|PERSONAL
+What is your funniest memory involving gardening?|PERSONAL
+What is one thing you would change about gardening?|PERSONAL
+What is your earliest memory involving cooking?|PERSONAL
+What is one thing you dislike about cooking?|PERSONAL
+What is one thing you enjoy about cooking?|PERSONAL
+What is your funniest memory involving cooking?|PERSONAL
+What is one thing you would change about cooking?|PERSONAL
+What is your earliest memory involving technology?|PERSONAL
+What is one thing you dislike about technology?|PERSONAL
+What is one thing you enjoy about technology?|PERSONAL
+What is your funniest memory involving technology?|PERSONAL
+What is one thing you would change about technology?|PERSONAL
+What is your earliest memory involving games?|PERSONAL
+What is one thing you dislike about games?|PERSONAL
+What is one thing you enjoy about games?|PERSONAL
+What is your funniest memory involving games?|PERSONAL
+What is one thing you would change about games?|PERSONAL
+What is your earliest memory involving sports?|PERSONAL
+What is one thing you dislike about sports?|PERSONAL
+What is one thing you enjoy about sports?|PERSONAL
+What is your funniest memory involving sports?|PERSONAL
+What is one thing you would change about sports?|PERSONAL
+What is your earliest memory involving cars?|PERSONAL
+What is one thing you dislike about cars?|PERSONAL
+What is one thing you enjoy about cars?|PERSONAL
+What is your funniest memory involving cars?|PERSONAL
+What is one thing you would change about cars?|PERSONAL
+What is your earliest memory involving animals?|PERSONAL
+What is one thing you dislike about animals?|PERSONAL
+What is one thing you enjoy about animals?|PERSONAL
+What is your funniest memory involving animals?|PERSONAL
+What is one thing you would change about animals?|PERSONAL
+What is your earliest memory involving Christmas?|PERSONAL
+What is one thing you dislike about Christmas?|PERSONAL
+What is one thing you enjoy about Christmas?|PERSONAL
+What is your funniest memory involving Christmas?|PERSONAL
+What is one thing you would change about Christmas?|PERSONAL
+What is your earliest memory involving birthdays?|PERSONAL
+What is one thing you dislike about birthdays?|PERSONAL
+What is one thing you enjoy about birthdays?|PERSONAL
+What is your funniest memory involving birthdays?|PERSONAL
+What is one thing you would change about birthdays?|PERSONAL
+What is your earliest memory involving breakfast?|PERSONAL
+What is one thing you dislike about breakfast?|PERSONAL
+What is one thing you enjoy about breakfast?|PERSONAL
+What is your funniest memory involving breakfast?|PERSONAL
+What is one thing you would change about breakfast?|PERSONAL
+What is your earliest memory involving weekends?|PERSONAL
+What is one thing you dislike about weekends?|PERSONAL
+What is one thing you enjoy about weekends?|PERSONAL
+What is your funniest memory involving weekends?|PERSONAL
+What is one thing you would change about weekends?|PERSONAL
+What is your earliest memory involving school?|PERSONAL
+What is one thing you dislike about school?|PERSONAL
+What is one thing you enjoy about school?|PERSONAL
+What is your funniest memory involving school?|PERSONAL
+What is one thing you would change about school?|PERSONAL
+What is your earliest memory involving films?|PERSONAL
+What is one thing you dislike about films?|PERSONAL
+What is one thing you enjoy about films?|PERSONAL
+What is your funniest memory involving films?|PERSONAL
+What is one thing you would change about films?|PERSONAL
+How good are you at singing, out of ten?|PERSONAL
+How good are you at dancing, out of ten?|PERSONAL
+How good are you at drawing, out of ten?|PERSONAL
+How good are you at cooking, out of ten?|PERSONAL
+How good are you at baking, out of ten?|PERSONAL
+How good are you at gardening, out of ten?|PERSONAL
+How good are you at swimming, out of ten?|PERSONAL
+How good are you at driving, out of ten?|PERSONAL
+How good are you at whistling, out of ten?|PERSONAL
+How good are you at telling jokes, out of ten?|PERSONAL
+How good are you at remembering names, out of ten?|PERSONAL
+How good are you at wrapping presents, out of ten?|PERSONAL
+How good are you at playing cards, out of ten?|PERSONAL
+How good are you at doing puzzles, out of ten?|PERSONAL
+How good are you at spelling, out of ten?|PERSONAL
+How good are you at ironing, out of ten?|PERSONAL
+How good are you at decorating, out of ten?|PERSONAL
+How good are you at taking photographs, out of ten?|PERSONAL
+How good are you at making tea, out of ten?|PERSONAL
+How good are you at keeping secrets, out of ten?|PERSONAL
 `.trim().split("\n").map(x=>x.split("|"));
 let uid,room,roomRef,state,unsubscribe,offset=0,busy=false;const now=()=>Date.now()+offset;
 function deck(){const a=cards.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-function fresh(rounds,duration){return {version:5,rounds,duration,turn:0,active:0,phase:'ready',score0:0,score1:0,deck:deck(),card:0,deadline:0,steal:false,result:'',seq:0}}
+function fresh(rounds,duration){return {version:7,rounds,duration,turn:0,active:0,phase:'ready',score0:0,score1:0,deck:deck(),card:0,deadline:0,result:'',seq:0}}
 const player=s=>s.active?s.guest:s.host;
 async function safe(fn){if(busy)return;busy=true;try{await fn()}catch(e){status('Error: '+e.message)}finally{busy=false}}
 function change(fn){const expected=state?.seq;return safe(async()=>{const r=await runTransaction(roomRef,s=>{if(!s)return s;if(s.seq!==expected||![s.host,s.guest].includes(uid))return;const next=fn(s);if(next)next.seq++;return next},{applyLocally:false});if(!r.committed)status('Action unavailable. Try again.')})}
-function connect(code){room=code;roomRef=ref(db,'rooms/'+code);if(unsubscribe)unsubscribe();unsubscribe=onValue(roomRef,snap=>{state=snap.val();if(!state||state.version!==5||![state.host,state.guest].includes(uid)){status('Room unavailable. Create a new room in the updated game.');return}show('lobby',false);show('game',true);$('roomCode').value=room;render()},e=>status(e.message))}
+function connect(code){room=code;roomRef=ref(db,'rooms/'+code);if(unsubscribe)unsubscribe();unsubscribe=onValue(roomRef,snap=>{state=snap.val();if(!state||state.version!==7||![state.host,state.guest].includes(uid)){status('Room unavailable. Create a new room in the updated game.');return}show('lobby',false);show('game',true);$('roomCode').value=room;render()},e=>status(e.message))}
 $('create').onclick=()=>safe(async()=>{const code=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');const target=ref(db,'rooms/'+code);await set(target,{host:uid,hostName:$('name').value,guest:'',guestName:'',...fresh(+$('rounds').value,+$('duration').value)});if(!(await get(target)).exists())throw Error('Room not saved');connect(code)});
-$('join').onclick=()=>safe(async()=>{const code=$('code').value.trim().toLowerCase();if(!/^[a-f0-9]{32}$/.test(code))throw Error('Paste the full room code');const target=ref(db,'rooms/'+code),snapshot=await get(target),existing=snapshot.val();if(!existing||existing.version!==5)throw Error('Create a new room in the updated game');if([existing.host,existing.guest].includes(uid)){connect(code);return}if(existing.guest)throw Error('Room full');const result=await runTransaction(target,s=>{if(!s)return s;if(s.host===uid||s.guest===uid)return s;if(s.guest||s.version!==5)return;s.guest=uid;s.guestName=s.hostName==='Pete'?'Little Lady':'Pete';return s},{applyLocally:false});if(!result.committed||result.snapshot.val()?.guest!==uid)throw Error('Unable to join');connect(code)});
+$('join').onclick=()=>safe(async()=>{const code=$('code').value.trim().toLowerCase();if(!/^[a-f0-9]{32}$/.test(code))throw Error('Paste the full room code');const target=ref(db,'rooms/'+code),snapshot=await get(target),existing=snapshot.val();if(!existing||existing.version!==7)throw Error('Create a new room in the updated game');if([existing.host,existing.guest].includes(uid)){connect(code);return}if(existing.guest)throw Error('Room full');const result=await runTransaction(target,s=>{if(!s)return s;if(s.host===uid||s.guest===uid)return s;if(s.guest||s.version!==7)return;s.guest=uid;s.guestName=s.hostName==='Pete'?'Little Lady':'Pete';return s},{applyLocally:false});if(!result.committed||result.snapshot.val()?.guest!==uid)throw Error('Unable to join');connect(code)});
 $('copy').onclick=()=>safe(async()=>{try{await navigator.clipboard.writeText(room);status('Room code copied!')}catch(e){$('roomCode').focus();$('roomCode').select();status('Copy the selected code manually.')}});
 function advance(s){s.card++;if(s.card>=cards.length){s.phase='finished';return false}return true}
 function endTurn(s,message,reveal=false){s.result=message;s.phase='scored';s.reveal=reveal;return s}
 $('start').onclick=()=>change(s=>{if(s.phase!=='ready'||!s.guest||player(s)!==uid)return;s.deadline=now()+s.duration*1000;s.phase='running';return s});
-function judge(action){return change(s=>{if(s.phase!=='running')return;if(action==='pass'){if(player(s)!==uid)return}else if(player(s)===uid)return;if(now()>=s.deadline)return endTurn(s,'Time is up!');if(action==='correct'){s['score'+s.active]++;if(s.steal)return endTurn(s,'Point stolen!');advance(s);return s}if(action==='buzz')return endTurn(s,'ERM-inated!',s.steal);if(s.steal)return endTurn(s,'Neither player scored.',true);s.active=1-s.active;s.steal=true;s.phase='stealReady';s.result='Steal attempt â same question!';return s})}
+function judge(action){return change(s=>{if(s.phase!=='running')return;if(action==='pass'){if(player(s)!==uid)return}else if(player(s)===uid)return;if(now()>=s.deadline)return endTurn(s,'Time is up!');if(action==='correct'){s['score'+s.active]++;advance(s);return s}if(action==='buzz')return endTurn(s,'ERM-inated!');return endTurn(s,action==='pass'?'Passed â opponent gets a new question.':'Incorrect answer â turn over.',true)})}
 $('correct').onclick=()=>judge('correct');$('wrong').onclick=()=>judge('wrong');$('pass').onclick=()=>judge('pass');$('buzz').onclick=()=>judge('buzz');
-$('next').onclick=()=>change(s=>{if(s.phase==='stealReady'){if(player(s)!==uid)return;s.deadline=now()+s.duration*1000;s.phase='running';return s}if(s.phase!=='scored')return;s.turn++;if(s.turn>=s.rounds*2){s.phase='finished';return s}if(!advance(s))return s;s.active=s.turn%2;s.steal=false;s.reveal=false;s.phase='ready';s.deadline=0;s.result='';return s});
+$('next').onclick=()=>change(s=>{if(s.phase!=='scored')return;s.turn++;if(s.turn>=s.rounds*2){s.phase='finished';return s}if(!advance(s))return s;s.active=s.turn%2;s.reveal=false;s.phase='ready';s.deadline=0;s.result='';return s});
 $('again').onclick=()=>change(s=>{if(s.phase!=='finished'||s.host!==uid)return;return {...s,...fresh(s.rounds,s.duration),seq:s.seq,reveal:false}});
 $('leave').onclick=()=>{if(unsubscribe)unsubscribe();state=null;show('game',false);show('lobby',true);status('You left the room.')};
-function render(){const s=state;if(!s)return;const mine=player(s)===uid,referee=!!s.guest&&!mine,running=s.phase==='running',finished=s.phase==='finished',q=cards[s.deck[s.card]]; $('n0').textContent=s.hostName;$('n1').textContent=s.guestName||'Waiting...';$('s0').textContent=s.score0;$('s1').textContent=s.score1;$('turn').textContent=finished?'FINAL RESULTS':`Round ${Math.floor(s.turn/2)+1} of ${s.rounds} â ${s.active?s.guestName:s.hostName}'s turn${s.steal?' (STEAL)':''}`;$('question').textContent=finished?(s.score0===s.score1?'Draw!':(s.score0>s.score1?s.hostName:s.guestName)+' WINS!'):q?.[0]||'Get ready';$('answer').textContent='Answer: '+(q?.[1]||'');show('answer',!finished&&(referee||s.reveal));show('start',mine&&!!s.guest&&s.phase==='ready');show('correct',referee&&running);show('wrong',referee&&running);show('buzz',referee&&running);show('pass',mine&&running);show('next',s.phase==='scored'||(s.phase==='stealReady'&&mine));$('next').textContent=s.phase==='stealReady'?'Start steal attempt':'Next turn';show('again',finished&&uid===s.host);status(!s.guest?'Send your room code to your opponent.':s.phase==='scored'||s.phase==='stealReady'?s.result:running?(mine?'Answer quickly!':'Read the question and judge the answer.'):finished?'Game over!':mine?'Your turn!':'Opponentâs turn.');tick()}
+function render(){const s=state;if(!s)return;const mine=player(s)===uid,referee=!!s.guest&&!mine,running=s.phase==='running',finished=s.phase==='finished',q=cards[s.deck[s.card]]; $('n0').textContent=s.hostName;$('n1').textContent=s.guestName||'Waiting...';$('s0').textContent=s.score0;$('s1').textContent=s.score1;$('turn').textContent=finished?'FINAL RESULTS':`Round ${Math.floor(s.turn/2)+1} of ${s.rounds} â ${s.active?s.guestName:s.hostName}'s turn`;$('question').textContent=finished?(s.score0===s.score1?'Draw!':(s.score0>s.score1?s.hostName:s.guestName)+' WINS!'):q?.[0]||'Get ready';$('answer').textContent=q?.[1]==='PERSONAL'?'Personal question â accept any genuine answer.': 'Answer: '+(q?.[1]||'');$('correct').textContent=q?.[1]==='PERSONAL'?'Answered +1':'Correct answer +1';show('answer',!finished&&(referee||s.reveal));show('start',mine&&!!s.guest&&s.phase==='ready');show('correct',referee&&running);show('wrong',referee&&running);show('buzz',referee&&running);show('pass',mine&&running);show('next',s.phase==='scored');$('next').textContent='Next turn';show('again',finished&&uid===s.host);status(!s.guest?'Send your room code to your opponent.':s.phase==='scored'?s.result:running?(mine?'Answer quickly!':'Read the question and judge the answer.'):finished?'Game over!':mine?'Your turn!':'Opponentâs turn.');tick()}
 function tick(){if(!state)return;const s=state,left=s.phase==='running'?Math.max(0,Math.ceil((s.deadline-now())/1000)):['scored','finished'].includes(s.phase)?0:s.duration;$('timer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(s.phase==='running'&&left===0&&!busy)change(t=>t.phase==='running'&&now()>=t.deadline?endTurn(t,'Time is up!'):undefined)}
 setInterval(tick,250);onValue(ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0);try{const user=await signInAnonymously(auth);uid=user.user.uid;$('create').disabled=false;$('join').disabled=false;status('Ready to play!')}catch(e){status('Connection error: '+e.message)}
 </script></body></html>
